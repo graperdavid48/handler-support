@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Handler Support</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f4f4f4;
+  margin: 0;
+  padding: 16px;
+}
+h1, h2 {
+  text-align: center;
+}
+.card {
+  background: #fff;
+  padding: 14px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #000;
+  color: #fff;
+  font-size: 16px;
+}
+select, input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+.hidden {
+  display: none;
+}
+.timer {
+  font-size: 36px;
+  text-align: center;
+  margin: 20px 0;
+}
+.focus {
+  text-align: center;
+  font-size: 18px;
+  margin-top: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐕 Handler Support</h1>
+
+<div id="home" class="card">
+  <button onclick="show('dogs')">Manage Dogs</button>
+  <button onclick="show('setup')">Start Session</button>
+</div>
+
+<div id="dogs" class="card hidden">
+  <h2>Dogs</h2>
+  <input id="dogName" placeholder="Dog name" />
+  <button onclick="addDog()">Add Dog</button>
+  <div id="dogList"></div>
+  <button onclick="show('home')">Back</button>
+</div>
+
+<div id="setup" class="card hidden">
+  <h2>Session Setup</h2>
+  <select id="dogSelect"></select>
+  <select id="focus">
+    <option value="">Primary Focus</option>
+    <option>Heeling</option>
+    <option>Recall</option>
+    <option>Engagement</option>
+    <option>Position</option>
+    <option>Proofing</option>
+  </select>
+  <button onclick="startSession()">Begin Session</button>
+  <button onclick="show('home')">Cancel</button>
+</div>
+
+<div id="session" class="card hidden">
+  <h2>In Session</h2>
+  <div class="timer" id="timer">00:00</div>
+  <div class="focus" id="sessionFocus"></div>
+  <button onclick="endSession()">End Session</button>
+</div>
+
+<div id="post" class="card hidden">
+  <h2>Session Log</h2>
+  <select id="outcome">
+    <option>Success</option>
+    <option>Mixed</option>
+    <option>Struggled</option>
+  </select>
+  <button onclick="saveLog()">Save</button>
+</div>
+
+<script>
+let dogs = JSON.parse(localStorage.getItem("dogs")) || [];
+let sessionStart, timerInt, currentSession = {};
+
+function show(id) {
+  document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  if (id === 'setup') loadDogs();
+}
+
+function addDog() {
+  if (!dogName.value) return;
+  dogs.push({ name: dogName.value });
+  localStorage.setItem("dogs", JSON.stringify(dogs));
+  dogName.value = "";
+  renderDogs();
+}
+
+function renderDogs() {
+  dogList.innerHTML = dogs.map(d => `<div>${d.name}</div>`).join("");
+}
+
+function loadDogs() {
+  dogSelect.innerHTML = dogs.map((d, i) =>
+    `<option value="${i}">${d.name}</option>`
+  ).join("");
+}
+
+function startSession() {
+  if (!focus.value) return alert("Choose one focus.");
+  currentSession = {
+    dog: dogSelect.value,
+    focus: focus.value,
+    start: Date.now()
+  };
+  sessionFocus.innerText = "Focus: " + focus.value;
+  show('session');
+  sessionStart = Date.now();
+  timerInt = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+  let s = Math.floor((Date.now() - sessionStart) / 1000);
+  let m = Math.floor(s / 60);
+  s = s % 60;
+  timer.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+function endSession() {
+  clearInterval(timerInt);
+  show('post');
+}
+
+function saveLog() {
+  let logs = JSON.parse(localStorage.getItem("logs")) || [];
+  logs.push({
+    ...currentSession,
+    outcome: outcome.value
+  });
+  localStorage.setItem("logs", JSON.stringify(logs));
+  show('home');
+}
+
+renderDogs();
+</script>
+
+</body>
+</html>
