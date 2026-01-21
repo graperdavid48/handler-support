@@ -71,15 +71,14 @@ select, input {
 
 <div id="setup" class="card hidden">
   <h2>Session Setup</h2>
-  <select id="dogSelect"></select>
   <select id="focus">
-    <option value="">Primary Focus</option>
-    <option>Heeling</option>
-    <option>Recall</option>
-    <option>Engagement</option>
-    <option>Position</option>
-    <option>Proofing</option>
-  </select>
+  <option value="" disabled selected>Select primary focus</option>
+  <option value="Heeling">Heeling</option>
+  <option value="Recall">Recall</option>
+  <option value="Engagement">Engagement</option>
+  <option value="Position">Position</option>
+  <option value="Proofing">Proofing</option>
+</select>
   <button onclick="startSession()">Begin Session</button>
   <button onclick="show('home')">Cancel</button>
 </div>
